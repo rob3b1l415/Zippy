@@ -4,7 +4,7 @@
 # (C) 2023 Thinkst Applied Research, PTY
 # Author: Jacob Torrey
 
-import argparse, os
+import argparse, os, re
 from numpy import std, var
 from typing import List, Tuple
 
@@ -13,7 +13,7 @@ def calc_burstiness(s : str) -> Tuple[Tuple[float, float]]:
     Given a string returns the standard deviation and variance of sentence length in terms of both chars and words
     '''
     lens : List[Tuple[int, int]] = []
-    sentences = s.split('.')
+    sentences = re.split(r'[.!?]', s)
     for sentence in sentences:
         chars = len(sentence)
         if chars < 1:
