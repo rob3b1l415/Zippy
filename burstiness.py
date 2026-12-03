@@ -18,7 +18,7 @@ def calc_burstiness(s : str) -> Tuple[Tuple[float, float]]:
         chars = len(sentence)
         if chars < 1:
             continue
-        words = len(sentence.split(' '))
+        words = len(sentence.split())
         lens.append((chars, words))
     if not lens:
         # An empty sample has no sentence lengths; std/var of [] return NaN, which then
