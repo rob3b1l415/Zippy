@@ -28,20 +28,19 @@ def make_req(text : str) -> Optional[str]:
     return res.json().get('score')
 
 def classify_text(s : str) -> Optional[Tuple[str, float]]:
-    res = int(make_req(s)) / 100.0
-    if res is None:
+    raw = make_req(s)
+    if raw is None:
         print("Unable to classify!")
         return None
+    try:
+        res = float(raw) / 100.0
+    except (TypeError, ValueError):
+        print("Unable to convert " + repr(raw) + " to float!")
+        return None
+    if res < 0.5:
+        return ('AI', 1 - res)
     else:
-        #print(res)
-        try:
-            res = float(res)
-        except TypeError as e:
-            print("Unable to convert " + str(res) + " to float!")
-        if res < 0.5:
-            return ('AI', 1 - res)
-        else:
-            return ('Human', res)
+        return ('Human', res)
 
 def run_on_file_chunked(filename : str, chunk_size : int = 3000) -> Optional[Tuple[str, float]]:
 	'''
