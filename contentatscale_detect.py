@@ -65,11 +65,6 @@ def run_on_text_chunked(contents : str, chunk_size : int = 3000) -> Optional[Tup
 	contents = re.sub('\n+', '\n', contents)
 	contents = re.sub('\n ', '\n', contents)
 
-	res = classify_text(contents)
-	if res is None:
-		time.sleep(5)
-		res = classify_text(contents)
-	return res
 	start = 0
 	end = 0
 	chunks = []
@@ -80,14 +75,21 @@ def run_on_text_chunked(contents : str, chunk_size : int = 3000) -> Optional[Tup
 	chunks.append(contents[start:])
 	scores = []
 	for c in chunks:
-		scores.append(classify_text(c))
+		r = classify_text(c)
+		if r is None:
+			time.sleep(5)
+			r = classify_text(c)
+		scores.append(r)
+	valid = [x for x in scores if x is not None]
+	if not valid:
+		return None
 	ssum : float = 0.0
-	for s in scores:
+	for s in valid:
 		if s[0] == 'AI':
 			ssum -= s[1]
 		else:
 			ssum += s[1]
-	sa : float = ssum / len(scores)
+	sa : float = ssum / len(valid)
 	if sa < 0:
 		return ('AI', abs(sa))
 	else:
