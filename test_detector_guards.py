@@ -3,6 +3,7 @@ import pytest
 
 import contentatscale_detect as ct
 import crossplag_detect as cp
+import openai_detect as oa
 
 
 def test_contentatscale_failed_request_returns_none(monkeypatch):
@@ -34,3 +35,16 @@ def test_crossplag_chunks_long_input(monkeypatch):
     text = " ".join(["word"] * 2000)
     assert cp.run_on_text_chunked(text, chunk_size=3000) is not None
     assert len(calls) > 1
+
+
+def test_openai_average_ignores_failed_chunks(monkeypatch):
+    calls = {"n": 0}
+
+    def fake(text):
+        calls["n"] += 1
+        return None if calls["n"] % 2 == 0 else ("AI", 1.0)
+
+    monkeypatch.setattr(oa, "make_req", fake)
+    out = oa.run_on_text_chunked(("word " * 1000).strip(), chunk_size=100)
+    assert out is not None
+    assert out == ("AI", 1.0)

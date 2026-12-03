@@ -61,15 +61,16 @@ def run_on_text_chunked(contents : str, chunk_size : int = 4096) -> Optional[Tup
 	scores = []
 	for c in chunks:
 		scores.append(make_req(c))
+	valid = [x for x in scores if x is not None]
+	if not valid:
+		return None
 	ssum : float = 0.0
-	for s in scores:
-		if s is None:
-			continue
+	for s in valid:
 		if s[0] == 'AI':
 			ssum -= s[1]
 		else:
 			ssum += s[1]
-	sa : float = ssum / len(scores)
+	sa : float = ssum / len(valid)
 	if sa < 0:
 		return ('AI', abs(sa))
 	else:
