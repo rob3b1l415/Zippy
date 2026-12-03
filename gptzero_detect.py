@@ -21,15 +21,18 @@ def make_req(text : str) -> Optional[Dict]:
 
 def classify_text(s : str) -> Optional[Tuple[str, float]]:
     res = make_req(s)
-    if res is None:
+    if not res:
         print("Unable to classify!")
         return None
+    average = res.get('average_generated_prob')
+    complete = res.get('completely_generated_prob')
+    if average is None or complete is None:
+        print("Response missing probability fields:", res)
+        return None
+    if average > 0.5:
+        return ('AI', complete)
     else:
-        #print(res)
-        if res.get('average_generated_prob') > 0.5:
-            return ('AI', res.get('completely_generated_prob'))
-        else:
-            return ('Human', 1 - res.get('completely_generated_prob'))
+        return ('Human', 1 - complete)
 
 def run_on_file_chunked(filename : str, chunk_size : int = 1025) -> Optional[Tuple[str, float]]:
 	'''
